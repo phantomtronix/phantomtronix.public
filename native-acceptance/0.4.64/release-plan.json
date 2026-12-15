@@ -1,0 +1,9 @@
+{
+  "archiveSha256": "6f22a8de0f59152831b633ff5d66ef8bd85fddfd90a1bb3b0c9cdd59080a14c4",
+  "archiveSize": 242845,
+  "feedSha256": "64527bfa32c0b70dc77f7e9f02526757dacbf9f78b97e14deeca7038c4aa8f2c",
+  "fromVersion": "0.4.63",
+  "previousArchiveSha256": "3016a0983d54996d97cc7d2f27e453224ad5cf41c17156f2db446fc38a95dd68",
+  "previousFeedSha256": "d777170d5ca6971646c72939d79c8816a351ec2846a885bfa044a76cf3f819aa",
+  "version": "0.4.64"
+}
