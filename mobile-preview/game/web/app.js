@@ -572,8 +572,8 @@
     // Raised rear control wall.
     panel(20.2,1.35,19.22,18.2,5.0,0.35,C.hull);
     panel(20.2,1.75,19.0,17.5,4.2,0.18,C.panel);
-    label('C.LINK COMMAND DECK',C.white,6.5,0.75,20.2,5.1,18.78,true,true);
-    label('CONVEYOR CLUB POWER CONTROL · UNIT C',C.amber,7.0,0.38,20.2,4.55,18.78,true,false);
+    label('C.LINK COMMAND DECK','#e9e2ff',6.5,0.75,20.2,5.1,18.78,true,true);
+    label('CONVEYOR CLUB POWER CONTROL · UNIT C','#ffe03a',7.0,0.38,20.2,4.55,18.78,true,false);
 
     // Primary display cluster.
     screen(16.2,1.85,18.86,5.0,2.05,'DISPLAY MONITOR',[
@@ -595,7 +595,7 @@
 
     // Activity lamp matrix.
     panel(14.4,1.12,18.6,3.1,1.15,0.18,C.panel);
-    label('ACTIVITY LAMPS',C.white,2.8,0.28,14.4,2.15,18.48,true,false);
+    label('ACTIVITY LAMPS','#e9e2ff',2.8,0.28,14.4,2.15,18.48,true,false);
     for(var rr=0;rr<3;rr++) for(var cc=0;cc<7;cc++)
       lamp(13.35+cc*0.34,1.47+rr*0.29,18.48,(rr===0&&cc<4)?C.green:((rr===1&&cc<3)?C.red:C.edge));
 
@@ -624,14 +624,14 @@
       lamp(28.8,1.11+q*0.36,17.32,(q===0)?C.amber:C.green);
       lamp(29.18,1.11+q*0.36,17.32,(q===0)?C.red:C.edge);
     }
-    label('TASK LANES',C.cyan,2.0,0.30,28.9,2.95,17.18,true,false);
+    label('TASK LANES','#4fc3f7',2.0,0.30,28.9,2.95,17.18,true,false);
 
     // Controls and big emergency stop.
     for(var bi=0;bi<8;bi++) panel(12.3+bi*0.82,0.76,17.62,0.58,0.18,0.55,(bi%3===0)?C.green:C.amber);
     for(var si=0;si<4;si++) panel(20.0+si*0.82,0.76,17.62,0.58,0.18,0.55,C.edge);
     cyl(0.42,0.42,0.22,12,C.red,23.35,0.82,17.50,root);
     cyl(0.30,0.30,0.12,12,C.white,23.35,1.04,17.50,root);
-    label('EMERGENCY STOP',C.red,2.3,0.30,23.35,1.35,17.0,true,false);
+    label('EMERGENCY STOP','#ff4d5e',2.3,0.30,23.35,1.35,17.0,true,false);
 
     // Reactor/service machinery to the right of the deck.
     panel(29.7,0.45,19.25,2.5,0.08,1.7,C.edge);
@@ -639,7 +639,7 @@
     for(var rp=0;rp<4;rp++) cyl(0.08,0.08,3.9,6,C.amber,29.15+rp*0.37,0.45,19.25,root);
     panel(28.5,0.65,19.25,0.24,4.2,0.24,C.edge);
     panel(30.9,0.65,19.25,0.24,4.2,0.24,C.edge);
-    label('REACTOR LOOP · NOMINAL',C.green,3.2,0.34,29.7,4.6,18.65,true,false);
+    label('REACTOR LOOP · NOMINAL','#39ff7a',3.2,0.34,29.7,4.6,18.65,true,false);
 
     // Hazard striping along the operator deck.
     hazard(16.2,17.48,3.2); hazard(20.2,17.48,3.2); hazard(24.2,17.48,3.2);
