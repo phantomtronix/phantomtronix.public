@@ -188,7 +188,8 @@
       'COPY FOR TERMINAL',
       'TASK OR COMMAND',
       'PRESS SEND TO RUN',
-      'NO AUTO EXECUTION'
+      'NO AUTO EXECUTION',
+      'SAMPLE DATA / OFFLINE'
     ],'#f2d68c');
     // Lower-level independent instrument instruments.
     box(1.81,1.39,2.10,1.95,.84,.25,C.pale,true);
@@ -243,15 +244,15 @@
     }
     label(2.1,.60,4.61,2.65,.20,'ACTIVITY / ROUTING','#dae1ca','#25383d',23);
     // Printer with extruding continuous paper.
-    box(4.48,.96,3.20,1.8,.40,.88,C.cream,true);
-    box(4.48,1.20,3.45,1.5,.13,.16,C.steel);
-    box(4.48,1.37,3.08,1.55,.28,.68,C.paper);
+    box(4.48,.75,4.05,1.8,.40,.88,C.cream,true);
+    box(4.48,1.00,4.22,1.5,.13,.16,C.steel);
+    box(4.48,1.16,3.88,1.55,.28,.68,C.paper);
     const paper=paint(680,290,(g,W,H)=>{
       g.fillStyle='#f2e6c9';g.fillRect(0,0,W,H);
       words(g,'EVENT LOG / PRINTER',22,35,33,'#2b4a42');
       ['HELD 370  18:03','HELD 373  18:40','HELD 376  19:05'].forEach((t,i)=>words(g,t,22,96+i*55,29,'#343d36'));
     },'#f2e6c9');
-    const sheet=plane(4.48,1.47,3.49,1.47,.54,paper);
+    const sheet=plane(4.48,1.27,4.31,1.47,.54,paper);
     sheet.rotation.x=-.20;
     label(4.48,.61,4.60,2.20,.18,'EVENT LOG · PRINTER','#e1deb7','#2e4548',23);
     // 3 dimensional task lane conveyor modules along slanted desk.
