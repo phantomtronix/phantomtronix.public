@@ -297,7 +297,7 @@
       x0:3.0,x1:9.0,z0:4.55,z1:6.2,
       aim:[[6,1.4,3.4]],once:true,
       text:'F · INSPECT C.LINK CONTROL ROOM (DEMO)',
-      act:()=>api.notice('TEST 03 · 3D INSTRUMENT DEMONSTRATION · READ ONLY · NO LIVE C.LINK COMMANDS',5)
+      act:()=>{const el=doc.getElementById('toast');if(el){el.textContent='TEST 03 · INSTRUMENT DEMONSTRATION · READ ONLY · NO LIVE C.LINK COMMANDS';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),5000);}}
     });
     room.atlasLabels=[{x:6,z:9.1,text:'EXIT'},{x:6,z:3.0,text:'C.LINK DECK'}];
     room.userData = room.userData || {};
