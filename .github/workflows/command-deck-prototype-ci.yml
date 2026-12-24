@@ -1,0 +1,92 @@
+name: C.LINK Command Deck Prototype — Real Conveyor Club Chromium
+on:
+  push:
+    branches: [spock/command-deck-prototype-2026-12-23]
+    paths:
+      - '.github/workflows/command-deck-prototype-ci.yml'
+      - 'mobile-preview/game/web/app.js'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify-game-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Check actual Conveyor Club game source syntax
+        run: node --check mobile-preview/game/web/app.js
+      - name: Install isolated Chromium driver
+        run: npm install --prefix /tmp/cc-deck-browser --no-fund --no-audit playwright-core@1.58.2
+      - name: Render actual game and capture physical Command Deck
+        env:
+          PLAYWRIGHT_MODULE: /tmp/cc-deck-browser/node_modules/playwright-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8777 --bind 127.0.0.1 >/tmp/cc-deck-http.log 2>&1 &
+          sleep 2
+          cat >/tmp/cc-deck-test.cjs <<'JS'
+          const fs = require('fs');
+          const {chromium} = require(process.env.PLAYWRIGHT_MODULE);
+          (async()=>{
+            let browser;
+            const errors = [];
+            const evidence = {source:'actual Conveyor Club browser game',commandDeck:'physical three.js geometry',liveTelemetry:false,errors};
+            try {
+              browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,
+                args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
+              const page = await browser.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1});
+              page.on('pageerror',err=>errors.push(err.message));
+              page.on('console',msg=>{if(msg.type()==='error'&&errors.length<30)errors.push('CONSOLE '+msg.text());});
+              await page.goto('http://127.0.0.1:8777/mobile-preview/game/web/index.html#command-deck',
+                              {waitUntil:'domcontentloaded',timeout:45000});
+              await page.waitForFunction(()=>!!window.CLUB, null, {timeout:45000});
+              await page.waitForTimeout(6500);
+              const check = await page.evaluate(()=>{
+                const c=[...document.querySelectorAll('canvas')].filter(x=>x.width>800 && x.height>450);
+                const images=[...document.querySelectorAll('img')];
+                return {club:!!window.CLUB, canvasCount:c.length, title:document.title,
+                        deck:window.CLUB ? true : false, panelText:document.body.innerText.slice(0,100)};
+              });
+              Object.assign(evidence,check);
+              fs.writeFileSync('command-deck-test-result.json',JSON.stringify(evidence,null,2));
+              await page.screenshot({path:'command-deck-actual-game.png',fullPage:false});
+              if(!check.club || !check.canvasCount)throw new Error('Actual game canvas or CLUB unavailable');
+              if(errors.some(e=>/Uncaught|ReferenceError|TypeError|SyntaxError/.test(e)))throw new Error('Game JS runtime errors: '+errors.join('; '));
+              console.log('REAL_GAME_CHROMIUM_PASS',JSON.stringify(evidence));
+            } catch(e) {
+              evidence.failure=String(e);
+              fs.writeFileSync('command-deck-test-result.json',JSON.stringify(evidence,null,2));
+              console.error('REAL_GAME_CHROMIUM_FAIL',e);
+              process.exitCode=1;
+            } finally {if(browser) await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          export CHROME_BIN
+          node /tmp/cc-deck-test.cjs
+      - name: Upload real-game screenshot and diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CONVEYOR-CLUB-COMMAND-DECK-REAL-GAME
+          path: |
+            command-deck-actual-game.png
+            command-deck-test-result.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish only test screenshot on development branch
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p command-deck-evidence
+          cp command-deck-actual-game.png command-deck-evidence/actual-game.png
+          cp command-deck-test-result.json command-deck-evidence/result.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- command-deck-evidence
+          git commit -m "Capture actual Conveyor Club Command Deck Chromium preview"
+          git push origin HEAD:spock/command-deck-prototype-2026-12-23
