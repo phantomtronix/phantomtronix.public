@@ -1,0 +1,17 @@
+{
+  "source": "actual Conveyor Club browser game",
+  "commandDeck": "physical three.js geometry",
+  "liveTelemetry": false,
+  "errors": [
+    "CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)",
+    "CONSOLE Permissions policy violation: encrypted-media is not allowed in this document.",
+    "CONSOLE Permissions policy violation: encrypted-media is not allowed in this document.",
+    "CONSOLE Permissions policy violation: encrypted-media is not allowed in this document.",
+    "CONSOLE Permissions policy violation: encrypted-media is not allowed in this document."
+  ],
+  "club": true,
+  "canvasCount": 2,
+  "title": "The Conveyor Club",
+  "deck": true,
+  "panelText": "THE CONVEYOR CLUB\nW S walk · A D / Q E turn · drag to look · SHIFT run · F use · L light · V view · "
+}
