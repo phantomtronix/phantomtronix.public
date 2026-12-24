@@ -243,19 +243,19 @@
       const toggle=box(x,y+.11,z-.01,.035,.15,.035,active?C.amber:C.cream);
       toggle.rotation.x=(i%3===0?-.35:.23);
     }
-    label(2.1,.60,4.61,2.65,.20,'ACTIVITY / ROUTING','#dae1ca','#25383d',23);
-    // Printer with extruding continuous paper.
-    box(4.48,.47,5.18,1.8,.88,.87,C.cream,true);
-    box(4.48,.96,5.20,1.5,.13,.18,C.steel);
-    box(4.48,1.08,5.34,1.55,.22,.30,C.paper);
-    const paper=paint(680,290,(g,W,H)=>{
+    label(1.52,.60,4.61,1.98,.20,'ACTIVITY / ROUTING','#dae1ca','#25383d',23);
+    // Front-panel teletype: a recessed, physically framed paper window.
+    // Its bottom position leaves the green oscilloscope completely visible.
+    const paper=paint(960,220,(g,W,H)=>{
       g.fillStyle='#f2e6c9';g.fillRect(0,0,W,H);
-      words(g,'EVENT LOG / PRINTER',22,35,33,'#2b4a42');
-      ['HELD 370  18:03','HELD 373  18:40','HELD 376  19:05'].forEach((t,i)=>words(g,t,22,96+i*55,29,'#343d36'));
+      words(g,'EVENT LOG / PRINTER',24,35,39,'#254742');
+      words(g,'HELD 370 18:03  ·  373 18:40  ·  376 19:05',24,100,34,'#343d36');
+      words(g,'MERGE HELD  /  READ-ONLY DEMONSTRATION',24,161,30,'#516057');
     },'#f2e6c9');
-    const sheet=plane(4.48,.98,5.67,1.47,.44,paper);
-    sheet.rotation.x=-.03;
-    label(4.48,.31,5.67,1.65,.18,'EVENT LOG · PRINTER','#e1deb7','#2e4548',23);
+    box(4.20,.51,4.66,3.05,.52,.13,C.pale,true);
+    box(4.20,.52,4.74,2.89,.46,.045,C.steel);
+    plane(4.20,.52,4.78,2.79,.41,paper);
+    for(let i=0;i<4;i++)cylinder(2.80+i*.94,.20,4.72,.045,.055,C.steel,true,8);
     // 3 dimensional task lane conveyor modules along slanted desk.
     for(let i=0;i<3;i++){
       const x=5.8+i*.54, z=3.44, y=.99;
@@ -263,7 +263,7 @@
       for(let j=0;j<6;j++)box(x,y+.065,3.0+j*.18,.30,.08,.07,j%2?C.steel:C.frame);
       led(x,y+.16,3.09,i===0?C.green:C.amber,.058);
     }
-    label(6.33,.59,4.60,2.1,.18,'TASK CONVEYORS','#bedccd','#293e3f',24);
+    label(6.77,.59,4.60,1.72,.18,'TASK CONVEYORS','#bedccd','#293e3f',24);
     // Operations console switches, with intentional nonfunctional labels.
     for(let i=0;i<3;i++){
       const x=8.1+i*.84, z=3.32;
@@ -283,7 +283,7 @@
     cylinder(10.72,1.38,3.31,.20,.08,0xffa293,false,12);
     label(10.72,.65,3.88,1.0,.23,'E-STOP','#ffe1b9','#7b3c35',27);
     box(6,.39,4.57,10.78,.15,.12,C.cream,true);
-    label(6,.22,4.68,5.85,.18,'NO COMMAND RUNS WITHOUT YOUR SEND','#dbe3d0','#2a4245',24);
+    label(9.14,.22,4.68,3.85,.18,'NO COMMAND RUNS WITHOUT YOUR SEND','#dbe3d0','#2a4245',24);
     // Room's physical floor lights, decorative tape-drive cabinet, vents and pipes.
     for(const x of [1.0,11.0]) {
       box(x,.30,5.00,.62,.58,.20,C.steel,true);
