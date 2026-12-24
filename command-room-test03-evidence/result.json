@@ -1,0 +1,15 @@
+{
+  "room": "TEST 03",
+  "game": "The Conveyor Club",
+  "staticSample": true,
+  "productionChanged": false,
+  "gameReady": true,
+  "modelRegistered": true,
+  "actualCanvas": 1,
+  "preview": true,
+  "panelsBootFinished": true,
+  "title": "The Conveyor Club",
+  "httpStatus": 200,
+  "errors": [],
+  "requestFailures": []
+}
