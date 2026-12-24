@@ -229,3 +229,21 @@ body.cc-portable-dj-visible[data-cc-map-size="extra-extra-large"]{--cc-pin-botto
 #diner-dialogue{font-size:clamp(16px,2.4vw,22px);margin:16px 0}#diner-menu-choices{display:grid;gap:10px}#diner-dialog button{background:#502c38;color:#fff0d2;border:1px solid #c7a36a;padding:12px;font:inherit;cursor:pointer;text-align:left}#diner-dialog button:hover,#diner-dialog button:focus-visible{background:#754252;outline:2px solid #f5cd80}#diner-dialog button strong,#diner-dialog button span{display:block}#diner-dialog button span{font-size:13px;color:#e3cda9;margin-top:4px}#diner-order-status{font:13px monospace;color:#e3cda9}#diner-close{width:100%;text-align:center!important;font: bold 13px monospace!important}
 
 #diner-ask-status{width:100%;margin-top:10px}#diner-ask-status[hidden]{display:none!important}
+
+
+/* TEST 03 direct screenshot route only: operator view, not gameplay HUD. */
+body.cc-control-room-view .cap,
+body.cc-control-room-view #map,
+body.cc-control-room-view #where,
+body.cc-control-room-view #clock,
+body.cc-control-room-view #cash,
+body.cc-control-room-view #inv,
+body.cc-control-room-view #tix,
+body.cc-control-room-view #prompt,
+body.cc-control-room-view #toast,
+body.cc-control-room-view #cc-fm-controls,
+body.cc-control-room-view #cc-portable-dj,
+body.cc-control-room-view #cc-focus-indicator,
+body.cc-control-room-view #touch,
+body.cc-control-room-view #cc-map-tools,
+body.cc-control-room-view #cc-map-editor { display: none !important; }
