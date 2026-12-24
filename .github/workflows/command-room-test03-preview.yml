@@ -1,0 +1,112 @@
+name: Conveyor Club Test 03 — Actual Command Room Browser Review
+on:
+  push:
+    branches: [spock/command-room-test03-20261223]
+    paths:
+      - '.github/workflows/command-room-test03-preview.yml'
+      - 'mobile-preview/game/web/command-deck-room.js'
+      - 'mobile-preview/game/web/test-wing.js'
+      - 'mobile-preview/game/web/app.js'
+      - 'mobile-preview/game/web/index.html'
+      - 'mobile-preview/game/web/styles.css'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  real-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Verify prototype JS parses and test-room mount points exist
+        run: |
+          set -euo pipefail
+          for f in command-deck-room.js test-wing.js app.js; do node --check "mobile-preview/game/web/$f"; done
+          grep -Fq 'ConveyorCommandRoom.install' mobile-preview/game/web/test-wing.js
+          grep -Fq 'command-deck-room.js' mobile-preview/game/web/index.html
+          grep -Fq '#control-room' mobile-preview/game/web/app.js
+          echo 'SOURCE_CHECK_PASS'
+      - name: Install Chromium browser driver
+        run: npm install --prefix /tmp/conveyor-command-ci --no-fund --no-audit playwright-core@1.58.2
+      - name: Start actual Conveyor Club game and capture operator view
+        env:
+          PLAYWRIGHT_MODULE: /tmp/conveyor-command-ci/node_modules/playwright-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8777 --bind 127.0.0.1 >/tmp/test03-http.log 2>&1 &
+          sleep 2
+          cat >/tmp/test03-browser.cjs <<'JS'
+          const fs=require('fs');
+          const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
+          (async()=>{
+            let browser;
+            const errors=[],failures=[];
+            const result={room:'TEST 03',game:'The Conveyor Club',staticSample:true,productionChanged:false};
+            try{
+              browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,
+                args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader',
+                      '--enable-webgl','--disable-dev-shm-usage']});
+              const page=await browser.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1});
+              page.on('pageerror',err=>errors.push(err.message));
+              page.on('requestfailed',req=>failures.push(req.url()+' '+req.failure()?.errorText));
+              const response=await page.goto('http://127.0.0.1:8777/mobile-preview/game/web/index.html#control-room',
+                {waitUntil:'domcontentloaded',timeout:45000});
+              await page.waitForFunction(()=>!!window.CLUB && document.body.classList.contains('cc-control-room-view'),
+                null,{timeout:45000});
+              await page.waitForTimeout(6200);
+              const check=await page.evaluate(()=>{
+                const c=[...document.querySelectorAll('canvas')].filter(x=>x.width>=1024&&x.height>=500);
+                return {gameReady:!!window.CLUB,
+                        modelRegistered:!!window.ConveyorCommandRoom,
+                        actualCanvas:c.length,
+                        preview:document.body.classList.contains('cc-control-room-view'),
+                        panelsBootFinished:document.body.classList.contains('panels-boot-complete'),
+                        title:document.title};
+              });
+              Object.assign(result,check);
+              result.httpStatus=response.status();
+              result.errors=errors;
+              result.requestFailures=failures;
+              await page.screenshot({path:'test03-operator-view.png',fullPage:false});
+              fs.writeFileSync('test03-operator-view.png.base64.txt',
+                fs.readFileSync('test03-operator-view.png').toString('base64'));
+              if(result.httpStatus!==200||!check.gameReady||!check.modelRegistered||!check.preview||!check.actualCanvas)
+                throw Error('Game, model, route, or WebGL canvas not ready');
+              if(errors.some(x=>/TypeError|ReferenceError|SyntaxError/.test(x)))
+                throw Error('Runtime JavaScript error: '+errors.join(';'));
+              console.log('TEST03_REAL_GAME_PASS',JSON.stringify(result));
+            }catch(e){result.failure=String(e);console.error('TEST03_REAL_GAME_FAIL',e);process.exitCode=1;}
+            finally{
+              fs.writeFileSync('test03-result.json',JSON.stringify(result,null,2));
+              if(browser)await browser.close();
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node /tmp/test03-browser.cjs
+      - name: Upload browser screenshot and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CONVEYOR-TEST03-REAL-GAME-PREVIEW
+          path: |
+            test03-operator-view.png
+            test03-result.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Commit evidence only to development branch
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p command-room-test03-evidence
+          cp test03-operator-view.png command-room-test03-evidence/preview.png
+          cp test03-operator-view.png.base64.txt command-room-test03-evidence/preview.png.base64.txt
+          cp test03-result.json command-room-test03-evidence/result.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- command-room-test03-evidence
+          git commit -m 'Record real Conveyor Club Test 03 operator view'
+          git push origin HEAD:spock/command-room-test03-20261223
