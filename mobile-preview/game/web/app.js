@@ -4024,7 +4024,7 @@
   // start at the bus stop in the parking lot, next to the bus shelter: F lists every destination
   if ((location.hash || '') === '#control-room') {
     document.body.classList.add('cc-control-room-view');
-    enter(r006Host.testWing.rooms[2], 6, 7.9, Math.PI, 'TEST 03 · C.LINK CONTROL ROOM · DEMO');
+    enter(r006Host.testWing.rooms[2], 6, 7.9, 0, 'TEST 03 · C.LINK CONTROL ROOM · DEMO');
   } else enter(lot, 32.9, 21.6, 0.16, 'LOOK AT THE CITY TRANSIT TERMINAL AND PRESS F FOR FULL VIEW.');
   streetModelHost().finishDirect();
   updInv(); loop();
