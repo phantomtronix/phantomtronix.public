@@ -500,11 +500,168 @@
   }
   var bubbles = [];
 
-  // ======================= MAIN ROOM =======================
+  
+  // ======================= C.LINK COMMAND DECK PROTOTYPE =======================
+  // Physical low-poly control console for the Conveyor Club world.
+  // This is intentionally additive: it lives inside MAIN ROOM and does not replace
+  // the existing game HUD or any production game system.
+  function buildCommandDeck() {
+    var root = new THREE.Group();
+    root.userData.commandDeck = true;
+    scene.add(root);
+
+    var C = {
+      hull: 0x2b2341, edge: 0x8a5cf6, panel: 0x111020,
+      green: 0x39ff7a, amber: 0xffe03a, red: 0xff4d5e,
+      cyan: 0x4fc3f7, white: 0xe9e2ff, purple: 0xff7ac0
+    };
+
+    function panel(x,y,z,w,h,d,color,depth) {
+      return bx(w,h,d,color,x,y,z,root);
+    }
+    function lamp(x,y,z,color) {
+      panel(x,y,z,0.18,0.18,0.18,color);
+    }
+    function screen(x,y,z,w,h,title,linesData,accent) {
+      panel(x,y,z,w+0.26,h+0.26,0.16,C.edge);
+      var g = document.createElement('canvas');
+      g.width = 768; g.height = 384;
+      var ctx = g.getContext('2d');
+      ctx.fillStyle = '#080711'; ctx.fillRect(0,0,g.width,g.height);
+      ctx.strokeStyle = '#2a2144'; ctx.lineWidth = 8; ctx.strokeRect(8,8,g.width-16,g.height-16);
+      ctx.fillStyle = '#f0eaff'; ctx.font = 'bold 28px "Courier New", monospace';
+      ctx.fillText(title, 28, 44);
+      ctx.fillStyle = accent || '#39ff7a';
+      ctx.font = 'bold 24px "Courier New", monospace';
+      var yy = 86;
+      (linesData || []).forEach(function(line){
+        ctx.fillText(line, 28, yy);
+        yy += 31;
+      });
+      var tex = new THREE.CanvasTexture(g);
+      var plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(w,h),
+        new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:false})
+      );
+      plane.position.set(x,y+h/2,z);
+      root.add(plane);
+      return plane;
+    }
+    function dial(x,y,z,title,value,color) {
+      var g = document.createElement('canvas'); g.width = 256; g.height = 256;
+      var ctx = g.getContext('2d');
+      ctx.fillStyle='#090812';ctx.fillRect(0,0,256,256);
+      ctx.strokeStyle='#4d4566';ctx.lineWidth=12;ctx.beginPath();ctx.arc(128,132,84,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+      ctx.strokeStyle=color;ctx.lineWidth=14;ctx.beginPath();ctx.arc(128,132,84,Math.PI*1.15,Math.PI*1.15+Math.PI*.55);ctx.stroke();
+      ctx.strokeStyle='#f2ecff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(128,132);ctx.lineTo(94,72);ctx.stroke();
+      ctx.fillStyle='#f2ecff';ctx.font='bold 23px "Courier New", monospace';ctx.textAlign='center';ctx.fillText(title,128,212);
+      ctx.fillStyle=color;ctx.font='bold 18px "Courier New", monospace';ctx.fillText(value,128,236);
+      var tex=new THREE.CanvasTexture(g);
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(1.85,1.85),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+      m.position.set(x,y+0.95,z);root.add(m);
+    }
+    function hazard(x,z,w) {
+      for(var i=0;i<8;i+=2) panel(x-w/2+i*0.55,0.86,z,0.45,0.07,0.18,(i%4===0)?C.amber:C.panel);
+    }
+
+    // Heavy console body, with a walkable operator aisle in front.
+    panel(20.2,0,18.4,18.6,0.65,2.1,C.hull);
+    panel(20.2,0.62,18.15,18.0,0.32,1.7,C.panel);
+    panel(20.2,0.96,17.55,17.8,0.10,1.25,C.edge);
+
+    // Raised rear control wall.
+    panel(20.2,1.35,19.22,18.2,5.0,0.35,C.hull);
+    panel(20.2,1.75,19.0,17.5,4.2,0.18,C.panel);
+    label('C.LINK COMMAND DECK',C.white,6.5,0.75,20.2,5.1,18.78,true,true);
+    label('CONVEYOR CLUB POWER CONTROL · UNIT C',C.amber,7.0,0.38,20.2,4.55,18.78,true,false);
+
+    // Primary display cluster.
+    screen(16.2,1.85,18.86,5.0,2.05,'DISPLAY MONITOR',[
+      'TASK-393',
+      'STATUS: WORKING',
+      'THINKING 2s',
+      'DONE 312 / 389'
+    ],'#39ff7a');
+    screen(24.4,2.0,18.86,5.4,2.7,'OPERATIONS',[
+      'READY',
+      'SEND TO BUILDER',
+      'COPY FOR TERMINAL',
+      'SEND   CLEAR   ACHTUNG!'
+    ],'#39ff7a');
+
+    // Gauges.
+    dial(19.25,2.05,18.63,'LOG SPEED','0 B/s',C.red);
+    dial(21.45,2.05,18.63,'THINKING PRESSURE','2s',C.amber);
+
+    // Activity lamp matrix.
+    panel(14.4,1.12,18.6,3.1,1.15,0.18,C.panel);
+    label('ACTIVITY LAMPS',C.white,2.8,0.28,14.4,2.15,18.48,true,false);
+    for(var rr=0;rr<3;rr++) for(var cc=0;cc<7;cc++)
+      lamp(13.35+cc*0.34,1.47+rr*0.29,18.48,(rr===0&&cc<4)?C.green:((rr===1&&cc<3)?C.red:C.edge));
+
+    // Scope panel.
+    screen(17.15,1.12,18.44,3.8,1.15,'SCOPE · LAST 60 SECONDS',[
+      '╭╮╭──╮   ╭╮',
+      '  ╰╮ ╰╮╭╯ ╰╮',
+      '0s ───────── 60s'
+    ],'#9cff6a');
+
+    // Event/queue panel.
+    screen(22.05,1.12,18.44,5.7,1.15,'EVENT LOG · PRINTER',[
+      'HELD  18:03  TASK-370',
+      'HELD  19:05  TASK-376',
+      'HELD  19:47  TASK-385'
+    ],'#ff4d5e');
+
+    // Physical printer.
+    panel(12.0,0.96,17.55,1.0,1.15,0.9,C.hull);
+    panel(12.0,1.35,17.05,0.52,0.82,0.16,C.white);
+    for(var py=0;py<5;py++) panel(11.72,1.05+py*0.10,16.62,0.35,0.04,0.05,C.edge);
+
+    // Queue/status lights and task lanes.
+    for(var q=0;q<5;q++){
+      panel(27.8,1.05+q*0.36,17.48,2.3,0.23,0.22,C.panel);
+      lamp(28.8,1.11+q*0.36,17.32,(q===0)?C.amber:C.green);
+      lamp(29.18,1.11+q*0.36,17.32,(q===0)?C.red:C.edge);
+    }
+    label('TASK LANES',C.cyan,2.0,0.30,28.9,2.95,17.18,true,false);
+
+    // Controls and big emergency stop.
+    for(var bi=0;bi<8;bi++) panel(12.3+bi*0.82,0.76,17.62,0.58,0.18,0.55,(bi%3===0)?C.green:C.amber);
+    for(var si=0;si<4;si++) panel(20.0+si*0.82,0.76,17.62,0.58,0.18,0.55,C.edge);
+    cyl(0.42,0.42,0.22,12,C.red,23.35,0.82,17.50,root);
+    cyl(0.30,0.30,0.12,12,C.white,23.35,1.04,17.50,root);
+    label('EMERGENCY STOP',C.red,2.3,0.30,23.35,1.35,17.0,true,false);
+
+    // Reactor/service machinery to the right of the deck.
+    panel(29.7,0.45,19.25,2.5,0.08,1.7,C.edge);
+    cyl(0.72,0.72,3.6,8,C.green,29.7,0.55,19.25,root);
+    for(var rp=0;rp<4;rp++) cyl(0.08,0.08,3.9,6,C.amber,29.15+rp*0.37,0.45,19.25,root);
+    panel(28.5,0.65,19.25,0.24,4.2,0.24,C.edge);
+    panel(30.9,0.65,19.25,0.24,4.2,0.24,C.edge);
+    label('REACTOR LOOP · NOMINAL',C.green,3.2,0.34,29.7,4.6,18.65,true,false);
+
+    // Hazard striping along the operator deck.
+    hazard(16.2,17.48,3.2); hazard(20.2,17.48,3.2); hazard(24.2,17.48,3.2);
+
+    // Console collision: player stands in the open aisle at z~15.7.
+    block(11.0,29.0,19.0,20.0);
+
+    club.interacts.push({
+      x0:16.0,x1:24.8,z0:15.2,z1:16.9,
+      aim:[[20.2,2.2,18.5]],text:'F · OPERATE C.LINK COMMAND DECK',
+      act:function(){toast('C.LINK COMMAND DECK · ALL SYSTEMS NOMINAL · NO COMMAND RUNS WITHOUT YOUR SEND.',4);}
+    });
+
+    return root;
+  }
+
+// ======================= MAIN ROOM =======================
   (function floorAndShell() {
     interiorModelHost().place("city-club-main-room-shell",[0,0,0],[W,D],interiorModelContext("club"));
     block(-1, 0.4, -1, D + 1); block(W - 0.4, W + 1, -1, D + 1); block(-1, W + 1, -1, 0.4); block(-1, W + 1, D - 0.4, D + 1);
   })();
+  buildCommandDeck();
   label('THE CONVEYOR CLUB', '#ff7ac0', 7.4, 1.05, 19.15, 3.25, 0.08, false, true);
 
   (function bar() {
@@ -4022,7 +4179,8 @@
   document.body.dispatchEvent(new CustomEvent('ccv-env', { detail: { sky: ENV.sky, weather: ENV.weather } }));
   addEventListener('hashchange', function () { var h = hashStyle(); if (h) { setStyle('world', h[0]); setStyle('people', h[1]); } });
   // start at the bus stop in the parking lot, next to the bus shelter: F lists every destination
-  enter(lot, 32.9, 21.6, 0.16, 'LOOK AT THE CITY TRANSIT TERMINAL AND PRESS F FOR FULL VIEW.');
+  if ((location.hash || '') === '#command-deck') enter(club, 20.2, 15.8, Math.PI, 'C.LINK COMMAND DECK · PROTOTYPE VIEW');
+  else enter(lot, 32.9, 21.6, 0.16, 'LOOK AT THE CITY TRANSIT TERMINAL AND PRESS F FOR FULL VIEW.');
   streetModelHost().finishDirect();
   updInv(); loop();
 
